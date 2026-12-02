@@ -1,0 +1,99 @@
+# =============================================================================
+# Bank Marketing MLOps - Configuration
+# =============================================================================
+project:
+  name: bank_marketing_mlops
+  target: y
+  random_state: 42
+  test_size: 0.20
+  cv_folds: 5
+  scoring: roc_auc
+
+# -----------------------------------------------------------------------------
+# Data paths
+# -----------------------------------------------------------------------------
+data:
+  raw_path: data/raw/bank-additional-full.csv
+  train_path: data/processed/train.csv
+  test_path: data/processed/test.csv
+  schema_path: artifacts/data_schema.json
+  validation_report_path: artifacts/validation_report.json
+  drift_report_path: artifacts/drift_report.json
+
+# -----------------------------------------------------------------------------
+# Preprocessing
+# -----------------------------------------------------------------------------
+preprocessing:
+  categorical_impute_strategy: most_frequent   # most_frequent | constant
+  numeric_impute_strategy: median              # median | mean | most_frequent
+  encode_method: onehot                        # onehot | ordinal
+  scale_method: standard                       # standard | minmax | none
+  handle_unknown: ignore
+
+# -----------------------------------------------------------------------------
+# Feature engineering
+# -----------------------------------------------------------------------------
+feature_engineering:
+  create_age_group: true
+  create_duration_bin: true
+  create_campaign_intensity: true
+  create_economic_index: true
+  interaction_features: true
+
+# -----------------------------------------------------------------------------
+# Feature selection
+# -----------------------------------------------------------------------------
+feature_selection:
+  method: rfe                                  # mutual_info | chi2 | rfe | none
+  k_features: 25
+
+# -----------------------------------------------------------------------------
+# Model
+# -----------------------------------------------------------------------------
+model:
+  name: mlp                                    # mlp | random_forest | logistic_regression
+  decision_threshold: 0.5
+  mlp:
+    hidden_layer_sizes: [128, 64]
+    activation: relu
+    solver: adam
+    alpha: 0.0001
+    batch_size: 128
+    learning_rate_init: 0.001
+    max_iter: 300
+    early_stopping: true
+    validation_fraction: 0.1
+  random_forest:
+    n_estimators: 400
+    max_depth: 12
+    min_samples_leaf: 5
+    min_samples_split: 10
+    max_features: sqrt
+    class_weight: balanced_subsample
+    n_jobs: -1
+    bootstrap: true
+  logistic_regression:
+    C: 1.0
+    max_iter: 5000
+    class_weight: balanced
+    n_jobs: -1
+    solver: lbfgs
+
+# -----------------------------------------------------------------------------
+# MLflow experiment tracking
+# -----------------------------------------------------------------------------
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: bank_marketing
+  register_model: false
+  model_name: bank_marketing_best_model
+
+# -----------------------------------------------------------------------------
+# API
+# -----------------------------------------------------------------------------
+api:
+  host: 0.0.0.0
+  port: 8000
+  model_path: models/best_model.pkl
+  preprocessor_path: models/preprocessor.pkl
+  schema_path: artifacts/data_schema.json
